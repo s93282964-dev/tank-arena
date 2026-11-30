@@ -157,41 +157,41 @@
     sfxHit();
   }
 
-  /* ================= 输入：左摇杆 ================= */
-  var stick = document.getElementById('stick');
-  var knob = document.getElementById('knob');
-  var stickVec = { x: 0, y: 0 };
-  var stickId = null;
-  var STICK_R = 48;
+  /* ================= 输入：左下方向键 ================= */
+  var dpadState = { up: false, down: false, left: false, right: false };
+  var dpadEl = document.getElementById('dpad');
 
-  function stickStart(e) {
+  function setDir(btn, on) {
+    var dir = btn.dataset.dir;
+    if (!dir) return;
+    dpadState[dir] = on;
+    btn.classList.toggle('on', on);
+  }
+
+  dpadEl.addEventListener('pointerdown', function (e) {
+    var btn = e.target.closest('button');
+    if (!btn) return;
     e.preventDefault();
-    stickId = e.pointerId;
-    stick.setPointerCapture(e.pointerId);
-    stickMove(e);
+    btn.setPointerCapture && btn.setPointerCapture(e.pointerId);
+    initAudio();
+    setDir(btn, true);
+  });
+  function dpadRelease(e) {
+    var btn = e.target.closest && e.target.closest('button');
+    if (!btn) return;
+    setDir(btn, false);
   }
-  function stickMove(e) {
-    if (e.pointerId !== stickId) return;
-    e.preventDefault();
-    var r = stick.getBoundingClientRect();
-    var cx = r.left + r.width / 2, cy = r.top + r.height / 2;
-    var dx = e.clientX - cx, dy = e.clientY - cy;
-    var len = Math.hypot(dx, dy) || 1;
-    var k = Math.min(1, len / STICK_R);
-    stickVec.x = (dx / len) * k;
-    stickVec.y = (dy / len) * k;
-    knob.style.transform = 'translate(' + (stickVec.x * STICK_R) + 'px,' + (stickVec.y * STICK_R) + 'px)';
-  }
-  function stickEnd(e) {
-    if (e.pointerId !== stickId) return;
-    stickId = null;
-    stickVec.x = 0; stickVec.y = 0;
-    knob.style.transform = 'translate(0,0)';
-  }
-  stick.addEventListener('pointerdown', stickStart);
-  stick.addEventListener('pointermove', stickMove);
-  stick.addEventListener('pointerup', stickEnd);
-  stick.addEventListener('pointercancel', stickEnd);
+  dpadEl.addEventListener('pointerup', dpadRelease);
+  dpadEl.addEventListener('pointercancel', dpadRelease);
+  dpadEl.addEventListener('pointerleave', dpadRelease);
+  // 防止滑出按钮后卡住
+  window.addEventListener('pointerup', function () {
+    for (var k in dpadState) if (dpadState[k]) {
+      dpadState[k] = false;
+      var b = dpadEl.querySelector('[data-dir="' + k + '"]');
+      if (b) b.classList.remove('on');
+    }
+  });
 
   /* ================= 输入：开火键 ================= */
   var fireBtn = document.getElementById('fire');
@@ -216,16 +216,16 @@
   /* ================= 玩家更新 ================= */
   function updatePlayer(dt) {
     var turn = 0, move = 0;
-    if (stickId !== null) {
-      // 摇杆：往右推=右转，往上推=前进（推得越远越快）
-      turn = stickVec.x;
-      move = -stickVec.y;
-    } else {
-      if (keys.KeyA || keys.ArrowLeft) turn -= 1;
-      if (keys.KeyD || keys.ArrowRight) turn += 1;
-      if (keys.KeyW || keys.ArrowUp) move += 1;
-      if (keys.KeyS || keys.ArrowDown) move -= 1;
-    }
+    // 触屏方向键
+    if (dpadState.left) turn -= 1;
+    if (dpadState.right) turn += 1;
+    if (dpadState.up) move += 1;
+    if (dpadState.down) move -= 1;
+    // 键盘（桌面）
+    if (keys.KeyA || keys.ArrowLeft) turn -= 1;
+    if (keys.KeyD || keys.ArrowRight) turn += 1;
+    if (keys.KeyW || keys.ArrowUp) move += 1;
+    if (keys.KeyS || keys.ArrowDown) move -= 1;
     turn = clamp(turn, -1, 1);
     move = clamp(move, -1, 1);
 
