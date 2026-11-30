@@ -1,0 +1,71 @@
+<!DOCTYPE html>
+<html lang="zh-CN">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1,maximum-scale=1,user-scalable=no,viewport-fit=cover">
+<meta name="theme-color" content="#0a0d12">
+<meta name="apple-mobile-web-app-capable" content="yes">
+<title>坦克对战</title>
+<style>
+  *{margin:0;padding:0;box-sizing:border-box;-webkit-tap-highlight-color:transparent;-webkit-user-select:none;user-select:none}
+  html,body{height:100%;overflow:hidden;background:#0a0d12;font-family:"PingFang SC","Helvetica Neue",system-ui,sans-serif;touch-action:none;color:#e8eef6}
+  #game{display:block;width:100%;height:100%;touch-action:none}
+  .hud{position:fixed;top:0;left:0;right:0;padding:calc(10px + env(safe-area-inset-top)) 16px 0;
+       display:flex;justify-content:space-between;align-items:flex-start;pointer-events:none;z-index:5;font-size:13px;letter-spacing:.08em}
+  .hud .side{display:flex;align-items:center;gap:8px}
+  .dot{width:9px;height:9px;border-radius:50%;box-shadow:0 0 10px currentColor}
+  .you .dot{background:#4ea8ff;color:#4ea8ff}
+  .ai .dot{background:#ff5a6e;color:#ff5a6e}
+  .score{font-size:19px;font-weight:700;font-variant-numeric:tabular-nums}
+  .timer{position:fixed;top:calc(44px + env(safe-area-inset-top));left:50%;transform:translateX(-50%);
+         font-size:26px;font-weight:700;letter-spacing:.06em;font-variant-numeric:tabular-nums;color:#ffd98a;
+         text-shadow:0 0 18px rgba(255,217,138,.45);pointer-events:none;z-index:5}
+  .stick{position:fixed;left:calc(22px + env(safe-area-inset-left));bottom:calc(28px + env(safe-area-inset-bottom));
+         width:130px;height:130px;border-radius:50%;border:1.5px solid rgba(200,225,245,.28);
+         background:radial-gradient(circle,rgba(30,50,72,.35),rgba(10,20,32,.22));backdrop-filter:blur(6px);z-index:6;touch-action:none}
+  .stick .knob{position:absolute;left:50%;top:50%;width:56px;height:56px;margin:-28px 0 0 -28px;border-radius:50%;
+               background:radial-gradient(circle at 34% 30%,#7fc4ff,#2a6ba8);box-shadow:0 4px 16px rgba(0,0,0,.5);transition:transform .06s}
+  .fire{position:fixed;right:calc(22px + env(safe-area-inset-right));bottom:calc(34px + env(safe-area-inset-bottom));
+        width:116px;height:116px;border-radius:50%;z-index:6;border:2px solid rgba(255,120,140,.6);
+        background:radial-gradient(circle at 36% 30%,#ff8a9b,#b0243a);color:#fff;font-size:15px;font-weight:700;letter-spacing:.18em;
+        display:flex;align-items:center;justify-content:center;touch-action:none;box-shadow:0 6px 22px rgba(190,30,60,.45)}
+  .fire:active{transform:scale(.94)}
+  .overlay{position:fixed;inset:0;z-index:20;display:flex;flex-direction:column;align-items:center;justify-content:center;
+           gap:18px;background:rgba(6,10,16,.82);backdrop-filter:blur(8px);text-align:center;padding:24px}
+  .overlay.hide{display:none}
+  .overlay h1{font-size:26px;letter-spacing:.24em;color:#ffd98a;font-weight:700}
+  .overlay p{font-size:13px;line-height:1.9;color:rgba(210,225,240,.75);letter-spacing:.06em}
+  .overlay button{border:none;border-radius:999px;padding:13px 34px;font:inherit;font-size:15px;letter-spacing:.16em;
+                  background:linear-gradient(135deg,#ffd98a,#e0a34c);color:#2a1a05;font-weight:700;cursor:pointer}
+  .level{display:flex;gap:10px;margin-top:2px}
+  .level button{padding:9px 18px;font-size:13px;letter-spacing:.1em;background:rgba(30,45,62,.8);color:#cfe0f0;
+                border:1px solid rgba(200,225,245,.24);font-weight:400}
+  .level button.on{background:rgba(255,217,138,.16);border-color:#ffd98a;color:#ffd98a}
+</style>
+</head>
+<body>
+<canvas id="game"></canvas>
+
+<div class="hud">
+  <div class="side you"><span class="dot"></span><span>你</span><span class="score" id="scoreYou">0</span></div>
+  <div class="side ai"><span class="score" id="scoreAi">0</span><span>AI</span><span class="dot"></span></div>
+</div>
+<div class="timer" id="timer">1:30</div>
+
+<div class="stick" id="stick"><div class="knob" id="knob"></div></div>
+<div class="fire" id="fire">开火</div>
+
+<div class="overlay" id="overlay">
+  <h1>坦克对战</h1>
+  <p>左边摇杆开坦克 · 右边按钮开火<br>限时 90 秒，先打中对方 3 次获胜</p>
+  <div class="level" id="level">
+    <button data-lv="easy">简单</button>
+    <button data-lv="normal" class="on">普通</button>
+    <button data-lv="hard">困难</button>
+  </div>
+  <button id="startBtn">开始</button>
+</div>
+
+<script src="./game.js"></script>
+</body>
+</html>
