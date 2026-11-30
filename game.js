@@ -217,8 +217,8 @@
   function updatePlayer(dt) {
     var turn = 0, move = 0;
     if (stickId !== null) {
-      // 摇杆：左右推转向，上下推前进；推得越远越快
-      turn = -stickVec.x;
+      // 摇杆：往右推=右转，往上推=前进（推得越远越快）
+      turn = stickVec.x;
       move = -stickVec.y;
     } else {
       if (keys.KeyA || keys.ArrowLeft) turn -= 1;
